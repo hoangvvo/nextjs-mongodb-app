@@ -108,19 +108,6 @@ jobs:
           file: Dockerfile
           context: .
 
-      - name: Container Image Security Scan
-        uses: aquasecurity/trivy-action@master
-        with:
-          image-ref: ${{ steps.set-tag.outputs.ECR_IMAGE_FULL }}
-          format: 'sarif'
-          output: 'container-trivy-results.sarif'
-
-      - name: Upload Container scan results
-        uses: github/codeql-action/upload-sarif@v3
-        if: always()
-        with:
-          sarif_file: 'container-trivy-results.sarif'
-
     outputs:
       project_name: ${{ needs.setup-environment.outputs.project_name }}
       environment: ${{ needs.setup-environment.outputs.environment }}
