@@ -2,7 +2,7 @@
 # Based on security requirements for non-root containers and minimal base images
 
 # Stage 1: Dependencies installation
-FROM node:18-alpine AS deps
+FROM node:18.18-alpine AS deps
 # Check https://github.com/nodejs/docker-node/tree/b4117f9333da4138b03a546ec926ef50a31506c3#nodealpine
 RUN apk add --no-cache libc6-compat
 
@@ -13,14 +13,21 @@ COPY package.json yarn.lock* package-lock.json* pnpm-lock.yaml* ./
 
 # Install dependencies based on the preferred package manager
 RUN \
-  if [ -f yarn.lock ]; then yarn --frozen-lockfile; \
-  elif [ -f package-lock.json ]; then npm ci; \
-  elif [ -f pnpm-lock.yaml ]; then yarn global add pnpm && pnpm i --frozen-lockfile; \
-  else echo "Lockfile not found." && exit 1; \
+  if [ -f yarn.lock ]; then \
+    echo "Installing dependencies with yarn..." && \
+    yarn install --frozen-lockfile --network-timeout 300000; \
+  elif [ -f package-lock.json ]; then \
+    echo "Installing dependencies with npm..." && \
+    npm ci; \
+  elif [ -f pnpm-lock.yaml ]; then \
+    echo "Installing dependencies with pnpm..." && \
+    yarn global add pnpm && pnpm i --frozen-lockfile; \
+  else \
+    echo "Lockfile not found." && exit 1; \
   fi
 
 # Stage 2: Build stage
-FROM node:18-alpine AS builder
+FROM node:18.18-alpine AS builder
 
 WORKDIR /app
 
@@ -34,7 +41,7 @@ ENV NEXT_TELEMETRY_DISABLED 1
 RUN yarn run build
 
 # Stage 3: Production runner
-FROM node:18-alpine AS runner
+FROM node:18.18-alpine AS runner
 
 # Security: Install security updates and minimal required packages
 RUN apk update && apk upgrade && \
