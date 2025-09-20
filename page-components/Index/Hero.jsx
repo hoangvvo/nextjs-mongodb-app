@@ -8,7 +8,7 @@ const Hero = () => {
     <Wrapper>
       <div>
         <h1 className={styles.title}>
-          <span className={styles.nextjs}>DepoIQ</span>
+          <span className={styles.nextjs}>DepoIQ1</span>
           <span className={styles.mongodb}>Community</span>
         </h1>
         <Container justifyContent="center" className={styles.buttons}>

@@ -1,5 +1,5 @@
 {
-  "family": "prod-nextjs-mongodb-app",
+  "compatibilities": ["EC2", "FARGATE"],
   "containerDefinitions": [
     {
       "cpu": 0,
@@ -9,16 +9,16 @@
           "value": "production"
         },
         {
+          "name": "NEXT_TELEMETRY_DISABLED",
+          "value": "1"
+        },
+        {
           "name": "PORT",
           "value": "3000"
         },
         {
           "name": "HOSTNAME",
           "value": "0.0.0.0"
-        },
-        {
-          "name": "NEXT_TELEMETRY_DISABLED",
-          "value": "1"
         }
       ],
       "essential": true,
@@ -32,7 +32,7 @@
         "startPeriod": 60,
         "timeout": 5
       },
-      "image": "YOUR_ECR_REGISTRY/nextjs-mongodb-app:prod-latest",
+      "image": "401962402667.dkr.ecr.us-west-2.amazonaws.com/nextjs-app:prod-latest",
       "interactive": false,
       "linuxParameters": {
         "initProcessEnabled": true
@@ -40,8 +40,8 @@
       "logConfiguration": {
         "logDriver": "awslogs",
         "options": {
-          "awslogs-group": "/aws/ecs/container/prod/nextjs-mongodb-app",
-          "awslogs-region": "us-east-2",
+          "awslogs-group": "/aws/ecs/container/prod/nextjs-app",
+          "awslogs-region": "us-west-2",
           "awslogs-stream-prefix": "nextjs"
         }
       },
@@ -51,7 +51,7 @@
           "sourceVolume": "tmp"
         }
       ],
-      "name": "nextjs-mongodb-app",
+      "name": "nextjs-app",
       "portMappings": [
         {
           "containerPort": 3000,
@@ -66,31 +66,23 @@
       "secrets": [
         {
           "name": "MONGODB_URI",
-          "valueFrom": "arn:aws:secretsmanager:us-east-2:YOUR_ACCOUNT_ID:secret:/prod/nextjs-mongodb-app/mongodb-uri:MONGODB_URI::"
+          "valueFrom": "arn:aws:secretsmanager:us-west-2:401962402667:secret:/prod/nextjs-app-WDfBlE:MONGODB_URI::"
         },
         {
           "name": "WEB_URI",
-          "valueFrom": "arn:aws:secretsmanager:us-east-2:YOUR_ACCOUNT_ID:secret:/prod/nextjs-mongodb-app/web-uri:WEB_URI::"
-        },
-        {
-          "name": "CLOUDINARY_URL",
-          "valueFrom": "arn:aws:secretsmanager:us-east-2:YOUR_ACCOUNT_ID:secret:/prod/nextjs-mongodb-app/cloudinary:CLOUDINARY_URL::"
-        },
-        {
-          "name": "NODEMAILER_CONFIG",
-          "valueFrom": "arn:aws:secretsmanager:us-east-2:YOUR_ACCOUNT_ID:secret:/prod/nextjs-mongodb-app/nodemailer:NODEMAILER_CONFIG::"
+          "valueFrom": "arn:aws:secretsmanager:us-west-2:401962402667:secret:/prod/nextjs-app-WDfBlE:WEB_URI::"
         },
         {
           "name": "JWT_SECRET",
-          "valueFrom": "arn:aws:secretsmanager:us-east-2:YOUR_ACCOUNT_ID:secret:/prod/nextjs-mongodb-app/jwt-secret:JWT_SECRET::"
+          "valueFrom": "arn:aws:secretsmanager:us-west-2:401962402667:secret:/prod/nextjs-app-WDfBlE:JWT_SECRET::"
         },
         {
           "name": "SESSION_SECRET",
-          "valueFrom": "arn:aws:secretsmanager:us-east-2:YOUR_ACCOUNT_ID:secret:/prod/nextjs-mongodb-app/session-secret:SESSION_SECRET::"
+          "valueFrom": "arn:aws:secretsmanager:us-west-2:401962402667:secret:/prod/nextjs-app-WDfBlE:SESSION_SECRET::"
         },
         {
           "name": "NEXTAUTH_SECRET",
-          "valueFrom": "arn:aws:secretsmanager:us-east-2:YOUR_ACCOUNT_ID:secret:/prod/nextjs-mongodb-app/nextauth-secret:NEXTAUTH_SECRET::"
+          "valueFrom": "arn:aws:secretsmanager:us-west-2:401962402667:secret:/prod/nextjs-app-WDfBlE:NEXTAUTH_SECRET::"
         }
       ],
       "startTimeout": 120,
@@ -100,21 +92,72 @@
       "volumesFrom": []
     }
   ],
-  "taskRoleArn": "arn:aws:iam::YOUR_ACCOUNT_ID:role/prod-nextjs-mongodb-app-task-role",
-  "executionRoleArn": "arn:aws:iam::YOUR_ACCOUNT_ID:role/prod-nextjs-mongodb-app-execution-role",
+  "cpu": "512",
+  "executionRoleArn": "arn:aws:iam::401962402667:role/nextjs-app-task-exec-iam-role",
+  "family": "prod-nextjs-app",
+  "memory": "1024",
   "networkMode": "awsvpc",
+  "placementConstraints": [],
+  "registeredAt": "2025-09-20T22:49:32.166Z",
+  "registeredBy": "arn:aws:iam::401962402667:user/muneeb@reporteq.com",
+  "requiresAttributes": [
+    {
+      "name": "ecs.capability.execution-role-awslogs"
+    },
+    {
+      "name": "com.amazonaws.ecs.capability.ecr-auth"
+    },
+    {
+      "name": "com.amazonaws.ecs.capability.docker-remote-api.1.17"
+    },
+    {
+      "name": "com.amazonaws.ecs.capability.task-iam-role"
+    },
+    {
+      "name": "ecs.capability.container-health-check"
+    },
+    {
+      "name": "ecs.capability.execution-role-ecr-pull"
+    },
+    {
+      "name": "com.amazonaws.ecs.capability.docker-remote-api.1.18"
+    },
+    {
+      "name": "ecs.capability.task-eni"
+    },
+    {
+      "name": "com.amazonaws.ecs.capability.docker-remote-api.1.29"
+    },
+    {
+      "name": "com.amazonaws.ecs.capability.logging-driver.awslogs"
+    },
+    {
+      "name": "com.amazonaws.ecs.capability.docker-remote-api.1.19"
+    },
+    {
+      "name": "ecs.capability.secrets.asm.environment-variables"
+    },
+    {
+      "name": "com.amazonaws.ecs.capability.docker-remote-api.1.25"
+    },
+    {
+      "name": "ecs.capability.container-ordering"
+    }
+  ],
+  "requiresCompatibilities": ["FARGATE"],
+  "revision": 6,
+  "runtimePlatform": {
+    "cpuArchitecture": "X86_64",
+    "operatingSystemFamily": "LINUX"
+  },
+  "status": "ACTIVE",
+  "taskDefinitionArn": "arn:aws:ecs:us-west-2:401962402667:task-definition/prod-nextjs-app:6",
+  "taskRoleArn": "arn:aws:iam::401962402667:role/nextjs-app-api-tasks-iam-role",
   "volumes": [
     {
       "host": {},
       "name": "tmp"
     }
   ],
-  "placementConstraints": [],
-  "requiresCompatibilities": ["FARGATE"],
-  "cpu": "512",
-  "memory": "1024",
-  "runtimePlatform": {
-    "cpuArchitecture": "X86_64",
-    "operatingSystemFamily": "LINUX"
-  }
+  "tags": []
 }
