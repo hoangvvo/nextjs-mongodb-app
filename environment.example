@@ -1,0 +1,27 @@
+# Next.js MongoDB Application Environment Variables
+# Copy this file to .env.local for development
+
+# Required Environment Variables
+MONGODB_URI=mongodb://localhost:27017/nextjs-mongodb-app
+WEB_URI=http://localhost:3000
+
+# Optional Environment Variables
+CLOUDINARY_URL=cloudinary://api_key:api_secret@cloud_name
+NODEMAILER_CONFIG={"service":"Gmail","auth":{"user":"your-email@gmail.com","pass":"your-password"}}
+
+# Security Configuration
+JWT_SECRET=your-super-secure-jwt-secret-key-here-change-this
+SESSION_SECRET=your-super-secure-session-secret-key-here-change-this
+NEXTAUTH_SECRET=your-super-secure-nextauth-secret-key-here-change-this
+
+# Production Settings (set automatically)
+NODE_ENV=development
+NEXT_TELEMETRY_DISABLED=1
+
+# Development Only
+# Uncomment for debug logging
+# DEBUG=*
+# VERBOSE_LOGGING=true
+
+# Security Headers (configured in next.config.js)
+# These are handled by the Next.js configuration

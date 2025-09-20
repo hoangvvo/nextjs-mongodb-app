@@ -7,7 +7,14 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "next lint"
+    "lint": "next lint",
+    "security:audit": "npm audit --audit-level high",
+    "security:audit-fix": "npm audit fix",
+    "security:check": "npm run lint && npm run security:audit",
+    "docker:build": "docker build -t nextjs-mongodb-app .",
+    "docker:build-dev": "docker build -t nextjs-mongodb-app:dev .",
+    "docker:run": "docker run -p 3000:3000 nextjs-mongodb-app",
+    "docker:security-scan": "docker run --rm -v /var/run/docker.sock:/var/run/docker.sock -v $(pwd):/root/.cache/ aquasec/trivy image nextjs-mongodb-app"
   },
   "repository": {
     "type": "git",

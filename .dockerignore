@@ -1,0 +1,102 @@
+# Security: Exclude sensitive files and directories from Docker build context
+
+# Dependencies
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Environment and secrets
+.env*
+.env.local*
+.env.development*
+.env.test*
+.env.production*
+
+# Next.js build outputs (will be built inside container)
+.next/
+out/
+
+# Development files
+.git/
+.gitignore
+README.md
+CONTRIBUTING.md
+*.md
+
+# IDE and editor files
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS generated files
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+
+# Logs
+logs/
+*.log
+
+# Runtime data
+pids/
+*.pid
+*.seed
+*.pid.lock
+
+# Coverage directory used by tools like istanbul
+coverage/
+*.lcov
+
+# nyc test coverage
+.nyc_output
+
+# ESLint cache
+.eslintcache
+
+# Optional npm cache directory
+.npm
+
+# Optional REPL history
+.node_repl_history
+
+# Output of 'npm pack'
+*.tgz
+
+# Yarn Integrity file
+.yarn-integrity
+
+# Docker files (avoid recursive builds)
+Dockerfile*
+.dockerignore
+
+# CI/CD files
+.github/
+.gitlab-ci.yml
+.travis.yml
+.circleci/
+
+# Security: Exclude any potential security-related files
+*.pem
+*.key
+*.p12
+*.p8
+*.cer
+*.crt
+*.der
+
+# Testing files
+test/
+tests/
+**/*.test.js
+**/*.spec.js
+
+# Temporary files
+tmp/
+temp/
