@@ -7,7 +7,7 @@ const Layout = ({ children }) => {
   return (
     <>
       <Head>
-        <title>Next.js MongoDB App</title>
+        <title>DepoIQ Community</title>
         <meta
           key="viewport"
           name="viewport"
