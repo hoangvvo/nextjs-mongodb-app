@@ -70,7 +70,7 @@ echo [INFO] AWS credentials verified
 echo [INFO] Running security audit...
 where npm >nul 2>&1
 if not errorlevel 1 (
-    npm run security:audit
+    yarn run security:audit
     if errorlevel 1 (
         echo [WARNING] Security audit found issues. Review before deploying to production.
         if "%ENVIRONMENT%"=="prod" (

@@ -71,10 +71,10 @@ const UserMenu = ({ user, mutate }) => {
       >
         {visible && (
           <div className={styles.menu}>
-            <Link passHref href={`/user/${user.username}`}>
+            <Link legacyBehavior passHref href={`/user/${user.username}`}>
               <a className={styles.item}>Profile</a>
             </Link>
-            <Link passHref href="/settings">
+            <Link legacyBehavior passHref href="/settings">
               <a className={styles.item}>Settngs</a>
             </Link>
             <div className={styles.item} style={{ cursor: 'auto' }}>
@@ -105,7 +105,7 @@ const Nav = () => {
           alignItems="center"
           justifyContent="space-between"
         >
-          <Link href="/">
+          <Link legacyBehavior href="/">
             <a className={styles.logo}>DepoIQ Community</a>
           </Link>
           <Container>
@@ -115,7 +115,7 @@ const Nav = () => {
               </>
             ) : (
               <>
-                <Link passHref href="/login">
+                <Link legacyBehavior passHref href="/login">
                   <ButtonLink
                     size="small"
                     type="success"
@@ -126,7 +126,7 @@ const Nav = () => {
                   </ButtonLink>
                 </Link>
                 <Spacer axis="horizontal" size={0.25} />
-                <Link passHref href="/sign-up">
+                <Link legacyBehavior passHref href="/sign-up">
                   <Button size="small" type="success">
                     Sign Up
                   </Button>

@@ -3,7 +3,7 @@
 <h1 align="center">Next.js ❤️ MongoDB</h1>
 
 <div align="center">
-  
+
 [![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2Fhoangvvo%2Fnextjs-mongodb-app&env=MONGODB_URI,CLOUDINARY_URL,NODEMAILER_CONFIG,WEB_URI&envDescription=Environment%20Variables&envLink=https%3A%2F%2Fgithub.com%2Fhoangvvo%2Fnextjs-mongodb-app%23environmental-variables&demo-title=nextjs-mongodb-app%20demo&demo-description=A%20demo%20deployed%20on%20Vercel&demo-url=https%3A%2F%2Fnextjs-mongodb.vercel.app%2F)
 
 An [**Next.js**](https://github.com/zeit/next.js/) and [**MongoDB**](https://www.mongodb.com/) web application, designed with simplicity for learning and real-world applicability in mind.
@@ -62,9 +62,9 @@ An [**Next.js**](https://github.com/zeit/next.js/) and [**MongoDB**](https://www
 </div>
 
 <div align="center">
-  
+
 <sup>Have any features that interest you, [make an issue](https://github.com/hoangvvo/nextjs-mongodb-app/issues). Would like to work on a feature, [make a PR](https://github.com/hoangvvo/nextjs-mongodb-app/pulls).<sup>
-  
+
 </div>
 
 <h2 align="center">Guide</h2>
@@ -111,20 +111,20 @@ Environmental variables in this project include:
 
 <h3 align="center">Development</h3>
 
-Start the development server by running `yarn dev` or `npm run dev`. Getting started by create a `.env.local` file with the above variables. See [Environment Variables](https://nextjs.org/docs/basic-features/environment-variables).
+Start the development server by running `yarn dev` or `yarn run dev`. Getting started by create a `.env.local` file with the above variables. See [Environment Variables](https://nextjs.org/docs/basic-features/environment-variables).
 
 <h2 align="center">Deployment</h2>
 
 This project can be deployed [anywhere Next.js can be deployed](https://nextjs.org/docs/deployment). Make sure to set the environment variables using the options provided by your cloud/hosting providers.
 
-After building using `npm run build`, simply start the server using `npm run start`.
+After building using `yarn run build`, simply start the server using `yarn run start`.
 
 You can also deploy this with serverless providers given the correct setup.
 
 <h2 align="center">Contributing</h2>
 
 <div align="center">
-  
+
 Please see my [contributing.md](CONTRIBUTING.md).
 
 </div>
@@ -134,7 +134,7 @@ Please see my [contributing.md](CONTRIBUTING.md).
 </h2>
 
 <div align="center">
-  
-  [MIT](LICENSE)
-  
+
+[MIT](LICENSE)
+
 </div>

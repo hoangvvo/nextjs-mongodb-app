@@ -95,7 +95,7 @@ print_status "AWS credentials verified"
 # Security audit
 print_status "Running security audit..."
 if command -v npm >/dev/null 2>&1; then
-    npm run security:audit || {
+    yarn run security:audit || {
         print_warning "Security audit found issues. Review before deploying to production."
         if [ "$ENVIRONMENT" = "prod" ]; then
             read -p "Continue with production deployment despite security issues? (y/N): " -n 1 -r

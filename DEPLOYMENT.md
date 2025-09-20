@@ -32,7 +32,7 @@ deploy.bat prod us-east-2 123456789012
 
 ### Security Validation
 
-- [ ] Run security audit: `npm run security:check`
+- [ ] Run security audit: `yarn run security:check`
 - [ ] Verify all secrets are in AWS Secrets Manager
 - [ ] Container security scan passed
 - [ ] No hardcoded credentials in code
@@ -213,8 +213,8 @@ aws ecs list-tasks --cluster your-cluster --service-name nextjs-mongodb-app
 
 ### Security Scan Failures
 
-1. Run local security scan: `npm run security:audit`
-2. Update dependencies: `npm run security:audit-fix`
+1. Run local security scan: `yarn run security:audit`
+2. Update dependencies: `yarn run security:audit-fix`
 3. Review and fix container vulnerabilities
 
 ## 📚 Additional Resources

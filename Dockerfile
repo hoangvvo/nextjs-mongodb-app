@@ -31,7 +31,7 @@ COPY . .
 # Build the application
 # Disable telemetry for security
 ENV NEXT_TELEMETRY_DISABLED 1
-RUN npm run build
+RUN yarn run build
 
 # Stage 3: Production runner
 FROM node:18-alpine AS runner

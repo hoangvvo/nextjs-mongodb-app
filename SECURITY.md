@@ -130,13 +130,13 @@ The following security headers are implemented in `next.config.js`:
 
 ```bash
 # Dependency vulnerability scan
-npm run security:audit
+yarn run security:audit
 
 # Security check (lint + audit)
-npm run security:check
+yarn run security:check
 
 # Container security scan
-npm run docker:security-scan
+yarn run docker:security-scan
 ```
 
 ### Manual Security Validation

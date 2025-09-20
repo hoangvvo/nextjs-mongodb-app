@@ -19,13 +19,14 @@ However, please avoid using the issue tracker for support questions. You can rec
 ### Bug reports
 
 If you are submitting a :bug: bug report, please:
+
 - Use a clear and descriptive title. Describe the behavior you observed and the expected behavior.
 - Describe the exact steps which reproduce the problem. A minimal reproduction repo is greatly appreciated.
 - Include Node version, OS, or other information that may be helpful in the troubleshooting.
 
 ### Process on submitting a PR
 
-*Generally, all pull requests should have references to an issue.*
+_Generally, all pull requests should have references to an issue._
 
 If you are :sparkles: **adding a new feature** or :zap: **improving an algorithm**, please first [create an issue](../../issues/new) for discussion.
 
@@ -37,7 +38,7 @@ The steps to submit a PR are:
 
 3. Make changes and commit (following [commit message styleguides](#commit-message)).
 
-4. Make sure your code is linted by running `npm run lint`.
+4. Make sure your code is linted by running `yarn run lint`.
 
 5. [Create a pull request](https://help.github.com/en/articles/creating-a-pull-request-from-a-fork)
 
@@ -45,7 +46,7 @@ The steps to submit a PR are:
 
 ### Javascript style
 
-`nextjs-mongodb-app` follows [Airbnb JavaScript Style Guide](https://github.com/airbnb/javascript). Please run `npm run lint` and fix any linting warnings.
+`nextjs-mongodb-app` follows [Airbnb JavaScript Style Guide](https://github.com/airbnb/javascript). Please run `yarn run lint` and fix any linting warnings.
 
 ### Commit message
 
