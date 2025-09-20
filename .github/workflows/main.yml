@@ -142,8 +142,82 @@ jobs:
         uses: aws-actions/amazon-ecr-login@v2
         id: login-ecr
 
-      - name: Download task definitions
-        run: aws ecs describe-task-definition --task-definition ${TASK_DEFINITION} --query taskDefinition > ${TASK_DEFINITION}.json
+      - name: Debug and Download task definitions
+        run: |
+          echo "=== AWS ECS Task Definition Debug Information ==="
+          echo "TASK_DEFINITION: ${TASK_DEFINITION}"
+          echo "CONTAINER_NAME: ${CONTAINER_NAME}"
+          echo "ECS_CLUSTER: ${ECS_CLUSTER}"
+          echo "IMAGE_ID: ${IMAGE_ID}"
+          echo "IMAGE_FULL: ${IMAGE_FULL}"
+          echo "AWS_DEFAULT_REGION: ${{ vars.AWS_DEFAULT_REGION }}"
+          echo ""
+
+          echo "=== AWS Context ==="
+          aws sts get-caller-identity
+          echo ""
+
+          echo "=== Available ECS Clusters ==="
+          aws ecs list-clusters --query 'clusterArns[*]' --output table || echo "Failed to list clusters"
+          echo ""
+
+          echo "=== Available Task Definitions (last 10) ==="
+          aws ecs list-task-definitions --query 'taskDefinitionArns[-10:]' --output table || echo "Failed to list task definitions"
+          echo ""
+
+          echo "=== Searching for task definitions containing our project name ==="
+          aws ecs list-task-definitions --family-prefix "${{ needs.build.outputs.project_name }}" --query 'taskDefinitionArns[*]' --output table || echo "No task definitions found with family prefix"
+          echo ""
+
+          echo "=== Searching for task definitions containing our environment ==="
+          aws ecs list-task-definitions --query 'taskDefinitionArns[?contains(@, `${{ needs.build.outputs.environment }}`)][*]' --output table || echo "No task definitions found with environment filter"
+          echo ""
+
+          echo "=== Attempting to describe the specific task definition ==="
+          echo "Looking for task definition: ${TASK_DEFINITION}"
+          if aws ecs describe-task-definition --task-definition ${TASK_DEFINITION} --query taskDefinition > ${TASK_DEFINITION}.json; then
+            echo "✅ Successfully downloaded task definition"
+            echo "Task definition file size: $(ls -la ${TASK_DEFINITION}.json)"
+            echo "Task definition preview:"
+            head -20 ${TASK_DEFINITION}.json || echo "Could not preview task definition"
+          else
+            echo "❌ Failed to download task definition: ${TASK_DEFINITION}"
+            echo "Exit code: $?"
+            echo ""
+            echo "=== Trying alternative task definition names ==="
+
+            # Try different naming patterns
+            ALTERNATIVE_NAMES=(
+              "${{ needs.build.outputs.project_name }}-${{ needs.build.outputs.environment }}"
+              "${{ needs.build.outputs.project_name }}"
+              "${{ needs.build.outputs.environment }}-${{ needs.build.outputs.project_name }}-task"
+              "${{ needs.build.outputs.project_name }}-task"
+            )
+
+            for alt_name in "${ALTERNATIVE_NAMES[@]}"; do
+              echo "Trying alternative name: ${alt_name}"
+              if aws ecs describe-task-definition --task-definition ${alt_name} --query taskDefinition > /dev/null 2>&1; then
+                echo "✅ Found task definition with name: ${alt_name}"
+                aws ecs describe-task-definition --task-definition ${alt_name} --query taskDefinition > ${TASK_DEFINITION}.json
+                echo "Using alternative task definition name: ${alt_name}"
+                break
+              else
+                echo "❌ Not found: ${alt_name}"
+              fi
+            done
+
+            # Final check if we still don't have the file
+            if [ ! -f "${TASK_DEFINITION}.json" ]; then
+              echo ""
+              echo "=== FINAL ERROR: No task definition found ==="
+              echo "Searched for:"
+              printf '%s\n' "${ALTERNATIVE_NAMES[@]}"
+              echo ""
+              echo "Available task definition families:"
+              aws ecs list-task-definition-families --query 'families[*]' --output table || echo "Could not list families"
+              exit 1
+            fi
+          fi
 
       - name: Fill in the new image ID in the Amazon ECS task definition
         id: patch-task-definition
