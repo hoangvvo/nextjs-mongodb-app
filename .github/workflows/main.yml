@@ -5,7 +5,7 @@ on:
     branches: [develop, release, integration, v2]
 
 env:
-  PROJECT_NAME: nextjs-mongodb-app
+  PROJECT_NAME: nextjs-app
 
 jobs:
   setup-environment:
