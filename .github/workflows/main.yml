@@ -48,57 +48,6 @@ jobs:
       project_name: ${{ env.PROJECT_NAME }}
       environment: ${{ steps.setup-environment.outputs.environment }}
 
-  # security-scan:
-  #   name: 'Security Scanning'
-  #   needs: [setup-environment]
-  #   runs-on: ubuntu-latest
-  #   timeout-minutes: 15
-  #   permissions:
-  #     security-events: write
-  #     contents: read
-  #   steps:
-  #     - name: Checkout repository
-  #       uses: actions/checkout@v4
-
-  #     - name: Set up Node.js
-  #       uses: actions/setup-node@v4
-  #       with:
-  #         node-version: '18'
-  #         cache: 'npm'
-
-  #     - name: Install dependencies
-  #       run: npm ci
-
-  #     - name: Run ESLint Security Check
-  #       run: |
-  #         npx eslint . --ext .js,.jsx,.ts,.tsx --format json --output-file eslint-results.json || true
-
-  #     - name: Dependency Vulnerability Scan
-  #       run: |
-  #         npm audit --audit-level high --json > audit-results.json || true
-
-  #     - name: SAST - CodeQL Analysis
-  #       uses: github/codeql-action/init@v3
-  #       with:
-  #         languages: javascript
-
-  #     - name: CodeQL Analyze
-  #       uses: github/codeql-action/analyze@v3
-
-  #     - name: Container Security Scan (Trivy)
-  #       uses: aquasecurity/trivy-action@master
-  #       with:
-  #         scan-type: 'fs'
-  #         scan-ref: '.'
-  #         format: 'sarif'
-  #         output: 'trivy-results.sarif'
-
-  #     - name: Upload Trivy scan results
-  #       uses: github/codeql-action/upload-sarif@v3
-  #       if: always()
-  #       with:
-  #         sarif_file: 'trivy-results.sarif'
-
   build:
     name: 'Build'
     needs: [setup-environment, security-scan]
