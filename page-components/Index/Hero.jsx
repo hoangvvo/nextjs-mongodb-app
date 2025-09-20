@@ -10,7 +10,6 @@ const Hero = () => {
         <h1 className={styles.title}>
           <span className={styles.nextjs}>DepoIQ</span>
           <span className={styles.mongodb}>Community</span>
-          <span>App</span>
         </h1>
         <Container justifyContent="center" className={styles.buttons}>
           <Container>
@@ -30,8 +29,7 @@ const Hero = () => {
           </Container>
         </Container>
         <p className={styles.subtitle}>
-          A Next.js and MongoDB web application, designed with simplicity for
-          learning and real-world applicability in mind.
+          A community for DepoIQ users to share their knowledge and experiences.
         </p>
       </div>
     </Wrapper>
