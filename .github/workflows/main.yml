@@ -71,6 +71,7 @@ jobs:
       - name: Configure AWS Credentials
         uses: aws-actions/configure-aws-credentials@v4
         with:
+          audience: sts.amazonaws.com
           role-to-assume: ${{ secrets.IAM_GITHUB_OIDC_ROLE }}
           aws-region: ${{ vars.AWS_DEFAULT_REGION }}
 
