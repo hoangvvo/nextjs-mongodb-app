@@ -50,7 +50,7 @@ jobs:
 
   build:
     name: 'Build'
-    needs: [setup-environment, security-scan]
+    needs: [setup-environment]
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
