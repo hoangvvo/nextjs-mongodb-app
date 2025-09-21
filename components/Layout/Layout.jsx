@@ -28,7 +28,7 @@ const Layout = ({ children }) => {
         />
       </Head>
       <Nav />
-      <iframe src="https://nextjs-app.mianmuneebajaz.com/" />
+      {/* <iframe src="https://nextjs-app.mianmuneebajaz.com/" /> */}
       <main className={styles.main}>{children}</main>
       <Footer />
     </>
