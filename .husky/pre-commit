@@ -1,0 +1,2 @@
+# Run secretlint on staged files to detect secrets
+npx --no-install lint-staged
