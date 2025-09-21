@@ -8,9 +8,11 @@
     "build": "next build",
     "start": "next start",
     "lint": "next lint",
+    "prepare": "husky",
     "security:audit": "npm audit --audit-level high",
     "security:audit-fix": "npm audit fix",
     "security:check": "yarn run lint && yarn run security:audit",
+    "security:secrets": "secretlint \"**/*\"",
     "docker:build": "docker build -t nextjs-app .",
     "docker:build-dev": "docker build -t nextjs-app:dev .",
     "docker:run": "docker run -p 3000:3000 nextjs-app",
@@ -57,6 +59,15 @@
     "eslint-config-next": "12.1.6",
     "eslint-config-prettier": "^8.5.0",
     "eslint-plugin-prettier": "^4.0.0",
-    "prettier": "^2.6.2"
+    "prettier": "^2.6.2",
+    "husky": "^9.0.0",
+    "lint-staged": "^15.0.0",
+    "secretlint": "^8.0.0",
+    "@secretlint/secretlint-rule-preset-recommend": "^8.0.0"
+  },
+  "lint-staged": {
+    "*": [
+      "secretlint"
+    ]
   }
 }

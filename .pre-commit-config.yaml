@@ -1,0 +1,19 @@
+repos:
+  - repo: https://github.com/Yelp/detect-secrets
+    rev: v1.5.0
+    hooks:
+      - id: detect-secrets
+        name: Detect Secrets
+        description: 'Detect secrets in staged files'
+        args: ['--baseline', '.secrets.baseline']
+        exclude: |
+          (?x)^(
+            package-lock\.json|
+            yarn\.lock|
+            \.git/.*|
+            node_modules/.*|
+            \.next/.*|
+            public/.*\.jpg|
+            public/.*\.png|
+            public/.*\.ico
+          )$
