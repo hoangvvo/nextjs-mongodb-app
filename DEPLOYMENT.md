@@ -51,23 +51,23 @@ Create the following secrets in AWS Secrets Manager:
 
 #### Development Environment
 
-- `/dev/nextjs-mongodb-app/mongodb-uri`
-- `/dev/nextjs-mongodb-app/web-uri`
-- `/dev/nextjs-mongodb-app/jwt-secret`
-- `/dev/nextjs-mongodb-app/session-secret`
-- `/dev/nextjs-mongodb-app/nextauth-secret`
-- `/dev/nextjs-mongodb-app/cloudinary` (optional)
-- `/dev/nextjs-mongodb-app/nodemailer` (optional)
+- `/dev/nextjs-app/mongodb-uri`
+- `/dev/nextjs-app/web-uri`
+- `/dev/nextjs-app/jwt-secret`
+- `/dev/nextjs-app/session-secret`
+- `/dev/nextjs-app/nextauth-secret`
+- `/dev/nextjs-app/cloudinary` (optional)
+- `/dev/nextjs-app/nodemailer` (optional)
 
 #### Production Environment
 
-- `/prod/nextjs-mongodb-app/mongodb-uri`
-- `/prod/nextjs-mongodb-app/web-uri`
-- `/prod/nextjs-mongodb-app/jwt-secret`
-- `/prod/nextjs-mongodb-app/session-secret`
-- `/prod/nextjs-mongodb-app/nextauth-secret`
-- `/prod/nextjs-mongodb-app/cloudinary` (optional)
-- `/prod/nextjs-mongodb-app/nodemailer` (optional)
+- `/prod/nextjs-app/mongodb-uri`
+- `/prod/nextjs-app/web-uri`
+- `/prod/nextjs-app/jwt-secret`
+- `/prod/nextjs-app/session-secret`
+- `/prod/nextjs-app/nextauth-secret`
+- `/prod/nextjs-app/cloudinary` (optional)
+- `/prod/nextjs-app/nodemailer` (optional)
 
 ## 🔧 Manual Deployment Steps
 
@@ -78,13 +78,13 @@ Create the following secrets in AWS Secrets Manager:
 aws ecr get-login-password --region us-east-2 | docker login --username AWS --password-stdin YOUR_ACCOUNT_ID.dkr.ecr.us-east-2.amazonaws.com
 
 # Build image
-docker build -t nextjs-mongodb-app .
+docker build -t nextjs-app .
 
 # Tag for ECR
-docker tag nextjs-mongodb-app:latest YOUR_ACCOUNT_ID.dkr.ecr.us-east-2.amazonaws.com/nextjs-mongodb-app:prod-latest
+docker tag nextjs-app:latest YOUR_ACCOUNT_ID.dkr.ecr.us-east-2.amazonaws.com/nextjs-app:prod-latest
 
 # Push to ECR
-docker push YOUR_ACCOUNT_ID.dkr.ecr.us-east-2.amazonaws.com/nextjs-mongodb-app:prod-latest
+docker push YOUR_ACCOUNT_ID.dkr.ecr.us-east-2.amazonaws.com/nextjs-app:prod-latest
 ```
 
 ### 2. Register Task Definition
@@ -101,16 +101,16 @@ aws ecs register-task-definition --cli-input-json file://task-definition-prod.js
 # Create service (first time)
 aws ecs create-service \
   --cluster your-cluster-name \
-  --service-name nextjs-mongodb-app \
-  --task-definition nextjs-mongodb-app:1 \
+  --service-name nextjs-app \
+  --task-definition nextjs-app:1 \
   --desired-count 2 \
   --network-configuration "awsvpcConfiguration={subnets=[subnet-xxx,subnet-yyy],securityGroups=[sg-xxx],assignPublicIp=ENABLED}"
 
 # Update service (subsequent deployments)
 aws ecs update-service \
   --cluster your-cluster-name \
-  --service nextjs-mongodb-app \
-  --task-definition nextjs-mongodb-app:2
+  --service nextjs-app \
+  --task-definition nextjs-app:2
 ```
 
 ## 🔍 CI/CD Pipeline
@@ -150,8 +150,8 @@ Push to the following branches triggers automatic deployment:
 ```bash
 # View application logs
 aws logs get-log-events \
-  --log-group-name /aws/ecs/container/prod/nextjs-mongodb-app \
-  --log-stream-name nextjs/nextjs-mongodb-app/container-id
+  --log-group-name /aws/ecs/container/prod/nextjs-app \
+  --log-stream-name nextjs/nextjs-app/container-id
 ```
 
 ## 🛡️ Security Configuration
@@ -183,10 +183,10 @@ aws logs get-log-events \
 
 ```bash
 # Check container logs
-aws logs describe-log-streams --log-group-name /aws/ecs/container/prod/nextjs-mongodb-app
+aws logs describe-log-streams --log-group-name /aws/ecs/container/prod/nextjs-app
 
 # Check task definition
-aws ecs describe-task-definition --task-definition nextjs-mongodb-app
+aws ecs describe-task-definition --task-definition nextjs-app
 ```
 
 #### Health Check Failures
@@ -199,10 +199,10 @@ aws ecs describe-task-definition --task-definition nextjs-mongodb-app
 
 ```bash
 # Check service events
-aws ecs describe-services --cluster your-cluster --services nextjs-mongodb-app
+aws ecs describe-services --cluster your-cluster --services nextjs-app
 
 # Check running tasks
-aws ecs list-tasks --cluster your-cluster --service-name nextjs-mongodb-app
+aws ecs list-tasks --cluster your-cluster --service-name nextjs-app
 ```
 
 ### Environment Variables Missing

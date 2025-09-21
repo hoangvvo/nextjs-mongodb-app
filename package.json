@@ -1,5 +1,5 @@
 {
-  "name": "nextjs-mongodb-app",
+  "name": "nextjs-app",
   "version": "1.0.0",
   "description": "Full fledged app made with Next.JS and MongoDB",
   "main": "index.js",
@@ -11,21 +11,21 @@
     "security:audit": "npm audit --audit-level high",
     "security:audit-fix": "npm audit fix",
     "security:check": "yarn run lint && yarn run security:audit",
-    "docker:build": "docker build -t nextjs-mongodb-app .",
-    "docker:build-dev": "docker build -t nextjs-mongodb-app:dev .",
-    "docker:run": "docker run -p 3000:3000 nextjs-mongodb-app",
-    "docker:security-scan": "docker run --rm -v /var/run/docker.sock:/var/run/docker.sock -v $(pwd):/root/.cache/ aquasec/trivy image nextjs-mongodb-app"
+    "docker:build": "docker build -t nextjs-app .",
+    "docker:build-dev": "docker build -t nextjs-app:dev .",
+    "docker:run": "docker run -p 3000:3000 nextjs-app",
+    "docker:security-scan": "docker run --rm -v /var/run/docker.sock:/var/run/docker.sock -v $(pwd):/root/.cache/ aquasec/trivy image nextjs-app"
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/hoangvvo/nextjs-mongodb-app.git"
+    "url": "git+https://github.com/mianmuneebajaz2/nextjs-app.git"
   },
-  "author": "Hoang Vo (https://hoangvvo.com)",
+  "author": "Hoang Vo (https://mianmuneebajaz2.com)",
   "license": "MIT",
   "bugs": {
-    "url": "https://github.com/hoangvvo/nextjs-mongodb-app/issues"
+    "url": "https://github.com/mianmuneebajaz2/nextjs-app/issues"
   },
-  "homepage": "https://github.com/hoangvvo/nextjs-mongodb-app#readme",
+  "homepage": "https://github.com/mianmuneebajaz2/nextjs-app#readme",
   "dependencies": {
     "@lukeed/ms": "^2.0.0",
     "ajv": "^8.11.0",

@@ -2,7 +2,7 @@
 # Copy this file to .env.local for development
 
 # Required Environment Variables
-MONGODB_URI=mongodb://localhost:27017/nextjs-mongodb-app
+MONGODB_URI=mongodb://localhost:27017/nextjs-app
 WEB_URI=http://localhost:3000
 
 # Optional Environment Variables

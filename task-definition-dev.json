@@ -1,5 +1,5 @@
 {
-  "family": "dev-nextjs-mongodb-app",
+  "family": "dev-nextjs-app",
   "containerDefinitions": [
     {
       "cpu": 0,
@@ -32,7 +32,7 @@
         "startPeriod": 60,
         "timeout": 5
       },
-      "image": "YOUR_ECR_REGISTRY/nextjs-mongodb-app:dev-latest",
+      "image": "YOUR_ECR_REGISTRY/nextjs-app:dev-latest",
       "interactive": false,
       "linuxParameters": {
         "initProcessEnabled": true
@@ -40,7 +40,7 @@
       "logConfiguration": {
         "logDriver": "awslogs",
         "options": {
-          "awslogs-group": "/aws/ecs/container/dev/nextjs-mongodb-app",
+          "awslogs-group": "/aws/ecs/container/dev/nextjs-app",
           "awslogs-region": "us-east-2",
           "awslogs-stream-prefix": "nextjs"
         }
@@ -55,7 +55,7 @@
           "sourceVolume": "cache"
         }
       ],
-      "name": "nextjs-mongodb-app",
+      "name": "nextjs-app",
       "portMappings": [
         {
           "containerPort": 3000,
@@ -70,31 +70,31 @@
       "secrets": [
         {
           "name": "MONGODB_URI",
-          "valueFrom": "arn:aws:secretsmanager:us-east-2:YOUR_ACCOUNT_ID:secret:/dev/nextjs-mongodb-app/mongodb-uri:MONGODB_URI::"
+          "valueFrom": "arn:aws:secretsmanager:us-east-2:YOUR_ACCOUNT_ID:secret:/dev/nextjs-app/mongodb-uri:MONGODB_URI::"
         },
         {
           "name": "WEB_URI",
-          "valueFrom": "arn:aws:secretsmanager:us-east-2:YOUR_ACCOUNT_ID:secret:/dev/nextjs-mongodb-app/web-uri:WEB_URI::"
+          "valueFrom": "arn:aws:secretsmanager:us-east-2:YOUR_ACCOUNT_ID:secret:/dev/nextjs-app/web-uri:WEB_URI::"
         },
         {
           "name": "CLOUDINARY_URL",
-          "valueFrom": "arn:aws:secretsmanager:us-east-2:YOUR_ACCOUNT_ID:secret:/dev/nextjs-mongodb-app/cloudinary:CLOUDINARY_URL::"
+          "valueFrom": "arn:aws:secretsmanager:us-east-2:YOUR_ACCOUNT_ID:secret:/dev/nextjs-app/cloudinary:CLOUDINARY_URL::"
         },
         {
           "name": "NODEMAILER_CONFIG",
-          "valueFrom": "arn:aws:secretsmanager:us-east-2:YOUR_ACCOUNT_ID:secret:/dev/nextjs-mongodb-app/nodemailer:NODEMAILER_CONFIG::"
+          "valueFrom": "arn:aws:secretsmanager:us-east-2:YOUR_ACCOUNT_ID:secret:/dev/nextjs-app/nodemailer:NODEMAILER_CONFIG::"
         },
         {
           "name": "JWT_SECRET",
-          "valueFrom": "arn:aws:secretsmanager:us-east-2:YOUR_ACCOUNT_ID:secret:/dev/nextjs-mongodb-app/jwt-secret:JWT_SECRET::"
+          "valueFrom": "arn:aws:secretsmanager:us-east-2:YOUR_ACCOUNT_ID:secret:/dev/nextjs-app/jwt-secret:JWT_SECRET::"
         },
         {
           "name": "SESSION_SECRET",
-          "valueFrom": "arn:aws:secretsmanager:us-east-2:YOUR_ACCOUNT_ID:secret:/dev/nextjs-mongodb-app/session-secret:SESSION_SECRET::"
+          "valueFrom": "arn:aws:secretsmanager:us-east-2:YOUR_ACCOUNT_ID:secret:/dev/nextjs-app/session-secret:SESSION_SECRET::"
         },
         {
           "name": "NEXTAUTH_SECRET",
-          "valueFrom": "arn:aws:secretsmanager:us-east-2:YOUR_ACCOUNT_ID:secret:/dev/nextjs-mongodb-app/nextauth-secret:NEXTAUTH_SECRET::"
+          "valueFrom": "arn:aws:secretsmanager:us-east-2:YOUR_ACCOUNT_ID:secret:/dev/nextjs-app/nextauth-secret:NEXTAUTH_SECRET::"
         }
       ],
       "startTimeout": 120,
@@ -104,8 +104,8 @@
       "volumesFrom": []
     }
   ],
-  "taskRoleArn": "arn:aws:iam::YOUR_ACCOUNT_ID:role/dev-nextjs-mongodb-app-task-role",
-  "executionRoleArn": "arn:aws:iam::YOUR_ACCOUNT_ID:role/dev-nextjs-mongodb-app-execution-role",
+  "taskRoleArn": "arn:aws:iam::YOUR_ACCOUNT_ID:role/dev-nextjs-app-task-role",
+  "executionRoleArn": "arn:aws:iam::YOUR_ACCOUNT_ID:role/dev-nextjs-app-execution-role",
   "networkMode": "awsvpc",
   "volumes": [
     {
