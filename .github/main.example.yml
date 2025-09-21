@@ -8,7 +8,6 @@ env:
   PROJECT_NAME: shuttle-health
 
 jobs:
-
   setup-environment:
     name: 'Setup environment'
     runs-on: ubuntu-latest
@@ -49,7 +48,7 @@ jobs:
 
   build:
     name: 'Build'
-    needs: [ setup-environment ]
+    needs: [setup-environment]
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
@@ -62,7 +61,7 @@ jobs:
       - name: Set up QEMU
         id: qemu
         uses: docker/setup-qemu-action@v3
-      
+
       - name: Set up Docker Buildx
         id: buildx
         uses: docker/setup-buildx-action@v3
@@ -115,7 +114,7 @@ jobs:
 
   deploy-api:
     name: 'Deploy api to ${{ needs.build.outputs.environment }}'
-    needs: [ build ]
+    needs: [build]
     runs-on: ubuntu-latest
     timeout-minutes: 30
     env:
@@ -150,7 +149,7 @@ jobs:
           task-definition: ${{ env.TASK_DEFINITION }}.json
           container-name: ${{ env.CONTAINER_NAME }}
           image: ${{ env.IMAGE_FULL }}
-    
+
       - name: Deploy Amazon ECS task definition
         id: deploy-task-definition
         uses: aws-actions/amazon-ecs-deploy-task-definition@v2
@@ -166,19 +165,19 @@ jobs:
           ECS_CLUSTER: ${{ env.ECS_CLUSTER }}
           ECS_SERVICE: ${{ env.TASK_DEFINITION }}-service
         run: |
-            ECS_TASK_DEFINITION_ARN=$(aws ecs describe-services --cluster ${{ env.ECS_CLUSTER }} --service ${{ env.ECS_SERVICE }} --query services[0].deployments[0].taskDefinition | jq -r ".")
-            EXPECTED_ECS_TASK_DEFINITION_ARN=${{ steps.deploy-task-definition.outputs.task-definition-arn }}
-            echo "Current task arn: $ECS_TASK_DEFINITION_ARN"
-            echo "Expected task arn: $EXPECTED_ECS_TASK_DEFINITION_ARN"
-            if [ "$ECS_TASK_DEFINITION_ARN" != "$EXPECTED_ECS_TASK_DEFINITION_ARN" ]; then
-              echo "Deployment process failed. Expected ECS Task Definition ARN: $EXPECTED_ECS_TASK_DEFINITION_ARN but got $ECS_TASK_DEFINITION_ARN"
-              echo "Please review AWS Logs or consult with Engineering Team."
-              exit 1
-            fi
+          ECS_TASK_DEFINITION_ARN=$(aws ecs describe-services --cluster ${{ env.ECS_CLUSTER }} --service ${{ env.ECS_SERVICE }} --query services[0].deployments[0].taskDefinition | jq -r ".")
+          EXPECTED_ECS_TASK_DEFINITION_ARN=${{ steps.deploy-task-definition.outputs.task-definition-arn }}
+          echo "Current task arn: $ECS_TASK_DEFINITION_ARN"
+          echo "Expected task arn: $EXPECTED_ECS_TASK_DEFINITION_ARN"
+          if [ "$ECS_TASK_DEFINITION_ARN" != "$EXPECTED_ECS_TASK_DEFINITION_ARN" ]; then
+            echo "Deployment process failed. Expected ECS Task Definition ARN: $EXPECTED_ECS_TASK_DEFINITION_ARN but got $ECS_TASK_DEFINITION_ARN"
+            echo "Please review AWS Logs or consult with Engineering Team."
+            exit 1
+          fi
 
   deploy-scheduler:
     name: 'Deploy scheduler to ${{ needs.build.outputs.environment }}'
-    needs: [ build, deploy-api ]
+    needs: [build, deploy-api]
     runs-on: ubuntu-latest
     timeout-minutes: 30
     env:
@@ -213,7 +212,7 @@ jobs:
           task-definition: ${{ env.TASK_DEFINITION }}.json
           container-name: ${{ env.CONTAINER_NAME }}
           image: ${{ env.IMAGE_FULL }}
-    
+
       - name: Deploy Amazon ECS task definition
         id: deploy-task-definition
         uses: aws-actions/amazon-ecs-deploy-task-definition@v2
@@ -229,19 +228,19 @@ jobs:
           ECS_CLUSTER: ${{ env.ECS_CLUSTER }}
           ECS_SERVICE: ${{ env.TASK_DEFINITION }}-service
         run: |
-            ECS_TASK_DEFINITION_ARN=$(aws ecs describe-services --cluster ${{ env.ECS_CLUSTER }} --service ${{ env.ECS_SERVICE }} --query services[0].deployments[0].taskDefinition | jq -r ".")
-            EXPECTED_ECS_TASK_DEFINITION_ARN=${{ steps.deploy-task-definition.outputs.task-definition-arn }}
-            echo "Current task arn: $ECS_TASK_DEFINITION_ARN"
-            echo "Expected task arn: $EXPECTED_ECS_TASK_DEFINITION_ARN"
-            if [ "$ECS_TASK_DEFINITION_ARN" != "$EXPECTED_ECS_TASK_DEFINITION_ARN" ]; then
-              echo "Deployment process failed. Expected ECS Task Definition ARN: $EXPECTED_ECS_TASK_DEFINITION_ARN but got $ECS_TASK_DEFINITION_ARN"
-              echo "Please review AWS Logs or consult with Engineering Team."
-              exit 1
-            fi
+          ECS_TASK_DEFINITION_ARN=$(aws ecs describe-services --cluster ${{ env.ECS_CLUSTER }} --service ${{ env.ECS_SERVICE }} --query services[0].deployments[0].taskDefinition | jq -r ".")
+          EXPECTED_ECS_TASK_DEFINITION_ARN=${{ steps.deploy-task-definition.outputs.task-definition-arn }}
+          echo "Current task arn: $ECS_TASK_DEFINITION_ARN"
+          echo "Expected task arn: $EXPECTED_ECS_TASK_DEFINITION_ARN"
+          if [ "$ECS_TASK_DEFINITION_ARN" != "$EXPECTED_ECS_TASK_DEFINITION_ARN" ]; then
+            echo "Deployment process failed. Expected ECS Task Definition ARN: $EXPECTED_ECS_TASK_DEFINITION_ARN but got $ECS_TASK_DEFINITION_ARN"
+            echo "Please review AWS Logs or consult with Engineering Team."
+            exit 1
+          fi
 
   deploy-queue:
     name: 'Deploy queue to ${{ needs.build.outputs.environment }}'
-    needs: [ build, deploy-api ]
+    needs: [build, deploy-api]
     runs-on: ubuntu-latest
     timeout-minutes: 30
     env:
@@ -276,7 +275,7 @@ jobs:
           task-definition: ${{ env.TASK_DEFINITION }}.json
           container-name: ${{ env.CONTAINER_NAME }}
           image: ${{ env.IMAGE_FULL }}
-    
+
       - name: Deploy Amazon ECS task definition
         id: deploy-task-definition
         uses: aws-actions/amazon-ecs-deploy-task-definition@v2
@@ -292,73 +291,73 @@ jobs:
           ECS_CLUSTER: ${{ env.ECS_CLUSTER }}
           ECS_SERVICE: ${{ env.TASK_DEFINITION }}-service
         run: |
-            ECS_TASK_DEFINITION_ARN=$(aws ecs describe-services --cluster ${{ env.ECS_CLUSTER }} --service ${{ env.ECS_SERVICE }} --query services[0].deployments[0].taskDefinition | jq -r ".")
-            EXPECTED_ECS_TASK_DEFINITION_ARN=${{ steps.deploy-task-definition.outputs.task-definition-arn }}
-            echo "Current task arn: $ECS_TASK_DEFINITION_ARN"
-            echo "Expected task arn: $EXPECTED_ECS_TASK_DEFINITION_ARN"
-            if [ "$ECS_TASK_DEFINITION_ARN" != "$EXPECTED_ECS_TASK_DEFINITION_ARN" ]; then
-              echo "Deployment process failed. Expected ECS Task Definition ARN: $EXPECTED_ECS_TASK_DEFINITION_ARN but got $ECS_TASK_DEFINITION_ARN"
-              echo "Please review AWS Logs or consult with Engineering Team."
-              exit 1
-            fi
+          ECS_TASK_DEFINITION_ARN=$(aws ecs describe-services --cluster ${{ env.ECS_CLUSTER }} --service ${{ env.ECS_SERVICE }} --query services[0].deployments[0].taskDefinition | jq -r ".")
+          EXPECTED_ECS_TASK_DEFINITION_ARN=${{ steps.deploy-task-definition.outputs.task-definition-arn }}
+          echo "Current task arn: $ECS_TASK_DEFINITION_ARN"
+          echo "Expected task arn: $EXPECTED_ECS_TASK_DEFINITION_ARN"
+          if [ "$ECS_TASK_DEFINITION_ARN" != "$EXPECTED_ECS_TASK_DEFINITION_ARN" ]; then
+            echo "Deployment process failed. Expected ECS Task Definition ARN: $EXPECTED_ECS_TASK_DEFINITION_ARN but got $ECS_TASK_DEFINITION_ARN"
+            echo "Please review AWS Logs or consult with Engineering Team."
+            exit 1
+          fi
   deploy-patient-queue:
-      name: 'Deploy patient queue to ${{ github.event.inputs.environment }}'
-      needs: [ build, deploy-api ]
-      runs-on: ubuntu-latest
-      timeout-minutes: 30
-      env:
-        TASK_DEFINITION: ${{ needs.build.outputs.environment }}-${{ needs.build.outputs.project_name }}-patient-communication-queue
-        CONTAINER_NAME: ${{ needs.build.outputs.project_name }}-patient-communication-queue
-        ECS_CLUSTER: ${{ needs.build.outputs.environment }}-${{ needs.build.outputs.project_name }}-ecs
-        IMAGE_ID: ${{ needs.build.outputs.ecr_image_tag }}
-        IMAGE_FULL: ${{ needs.build.outputs.ecr_image_full }}
-      permissions:
-        id-token: write
-        contents: read
-      environment:
-        name: ${{ github.event.inputs.environment }}
-      steps:
-        - name: Configure AWS Credentials
-          uses: aws-actions/configure-aws-credentials@v4
-          with:
-            role-to-assume: ${{ secrets.IAM_GITHUB_OIDC_ROLE }}
-            aws-region: ${{ vars.AWS_DEFAULT_REGION }}
+    name: 'Deploy patient queue to ${{ github.event.inputs.environment }}'
+    needs: [build, deploy-api]
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      TASK_DEFINITION: ${{ needs.build.outputs.environment }}-${{ needs.build.outputs.project_name }}-patient-communication-queue
+      CONTAINER_NAME: ${{ needs.build.outputs.project_name }}-patient-communication-queue
+      ECS_CLUSTER: ${{ needs.build.outputs.environment }}-${{ needs.build.outputs.project_name }}-ecs
+      IMAGE_ID: ${{ needs.build.outputs.ecr_image_tag }}
+      IMAGE_FULL: ${{ needs.build.outputs.ecr_image_full }}
+    permissions:
+      id-token: write
+      contents: read
+    environment:
+      name: ${{ github.event.inputs.environment }}
+    steps:
+      - name: Configure AWS Credentials
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ secrets.IAM_GITHUB_OIDC_ROLE }}
+          aws-region: ${{ vars.AWS_DEFAULT_REGION }}
 
-        - name: Login to Amazon ECR
-          uses: aws-actions/amazon-ecr-login@v2
-          id: login-ecr
+      - name: Login to Amazon ECR
+        uses: aws-actions/amazon-ecr-login@v2
+        id: login-ecr
 
-        - name: Download task definitions
-          run: aws ecs describe-task-definition --task-definition ${TASK_DEFINITION} --query taskDefinition > ${TASK_DEFINITION}.json
+      - name: Download task definitions
+        run: aws ecs describe-task-definition --task-definition ${TASK_DEFINITION} --query taskDefinition > ${TASK_DEFINITION}.json
 
-        - name: Fill in the new image ID in the Amazon ECS task definition
-          id: patch-task-definition
-          uses: aws-actions/amazon-ecs-render-task-definition@v1
-          with:
-            task-definition: ${{ env.TASK_DEFINITION }}.json
-            container-name: ${{ env.CONTAINER_NAME }}
-            image: ${{ env.IMAGE_FULL }}
+      - name: Fill in the new image ID in the Amazon ECS task definition
+        id: patch-task-definition
+        uses: aws-actions/amazon-ecs-render-task-definition@v1
+        with:
+          task-definition: ${{ env.TASK_DEFINITION }}.json
+          container-name: ${{ env.CONTAINER_NAME }}
+          image: ${{ env.IMAGE_FULL }}
 
-        - name: Deploy Amazon ECS task definition
-          id: deploy-task-definition
-          uses: aws-actions/amazon-ecs-deploy-task-definition@v2
-          with:
-            task-definition: ${{ steps.patch-task-definition.outputs.task-definition }}
-            service: ${{ env.TASK_DEFINITION }}-service
-            cluster: ${{ env.ECS_CLUSTER }}
-            wait-for-service-stability: true
+      - name: Deploy Amazon ECS task definition
+        id: deploy-task-definition
+        uses: aws-actions/amazon-ecs-deploy-task-definition@v2
+        with:
+          task-definition: ${{ steps.patch-task-definition.outputs.task-definition }}
+          service: ${{ env.TASK_DEFINITION }}-service
+          cluster: ${{ env.ECS_CLUSTER }}
+          wait-for-service-stability: true
 
-        - name: Verify Amazon ECS deployment
-          id: verify-ecs-deployment
-          env:
-            ECS_CLUSTER: ${{ env.ECS_CLUSTER }}
-            ECS_SERVICE: ${{ env.TASK_DEFINITION }}-service
-          run: |
-            ECS_TASK_DEFINITION_ARN=$(aws ecs describe-services --cluster ${{ env.ECS_CLUSTER }} --service ${{ env.ECS_SERVICE }} --query services[0].deployments[0].taskDefinition | jq -r ".")
-            EXPECTED_ECS_TASK_DEFINITION_ARN=${{ steps.deploy-task-definition.outputs.task-definition-arn }}
-            echo "Current task arn: $ECS_TASK_DEFINITION_ARN"
-            echo "Expected task arn: $EXPECTED_ECS_TASK_DEFINITION_ARN"
-            if [ "$ECS_TASK_DEFINITION_ARN" != "$EXPECTED_ECS_TASK_DEFINITION_ARN" ]; then
-              echo "Deployment process failed. Expected ECS Task Definition ARN: $EXPECTED_ECS_TASK_DEFINITION_ARN but got $ECS_TASK_DEFINITION_ARN"
-              exit 1
-            fi
+      - name: Verify Amazon ECS deployment
+        id: verify-ecs-deployment
+        env:
+          ECS_CLUSTER: ${{ env.ECS_CLUSTER }}
+          ECS_SERVICE: ${{ env.TASK_DEFINITION }}-service
+        run: |
+          ECS_TASK_DEFINITION_ARN=$(aws ecs describe-services --cluster ${{ env.ECS_CLUSTER }} --service ${{ env.ECS_SERVICE }} --query services[0].deployments[0].taskDefinition | jq -r ".")
+          EXPECTED_ECS_TASK_DEFINITION_ARN=${{ steps.deploy-task-definition.outputs.task-definition-arn }}
+          echo "Current task arn: $ECS_TASK_DEFINITION_ARN"
+          echo "Expected task arn: $EXPECTED_ECS_TASK_DEFINITION_ARN"
+          if [ "$ECS_TASK_DEFINITION_ARN" != "$EXPECTED_ECS_TASK_DEFINITION_ARN" ]; then
+            echo "Deployment process failed. Expected ECS Task Definition ARN: $EXPECTED_ECS_TASK_DEFINITION_ARN but got $ECS_TASK_DEFINITION_ARN"
+            exit 1
+          fi
