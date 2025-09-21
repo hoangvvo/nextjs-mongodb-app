@@ -119,12 +119,14 @@ npx husky install
 
 **Option 1: Disable specific lines**
 Add a comment to ignore a specific line:
+
 ```javascript
-const API_KEY = "not-a-real-secret"; // secretlint-disable-line
+const API_KEY = 'not-a-real-secret'; // secretlint-disable-line
 ```
 
 **Option 2: Add to ignore file**
 Add patterns to `.secretlintignore`:
+
 ```
 # Ignore specific files
 config/test-data.js
@@ -134,6 +136,7 @@ config/test-data.js
 
 **Option 3: Configure rules**
 Edit `.secretlintrc.json` to add rule-specific exceptions:
+
 ```json
 {
   "rules": [
