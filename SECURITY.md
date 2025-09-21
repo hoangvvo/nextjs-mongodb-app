@@ -39,11 +39,13 @@ The `prepare` script in `package.json` ensures Husky is set up correctly.
 To verify the secret detection is working:
 
 1. Create a test file with a fake secret:
+
    ```javascript
-   const API_KEY = "ghp_1234567890abcdef1234567890abcdef12345678"; // secretlint-disable-line
+   const API_KEY = 'ghp_1234567890abcdef1234567890abcdef12345678'; // secretlint-disable-line
    ```
 
 2. Try to commit it:
+
    ```bash
    git add test-file.js
    git commit -m "test commit"
@@ -93,13 +95,16 @@ npx secretlint --format json "**/*"
 ### Troubleshooting
 
 #### Pre-commit hook not running
+
 ```bash
 # Reinstall Husky hooks
 npx husky install
 ```
 
 #### False positives
+
 Edit `.secretlintrc.json` to add exceptions:
+
 ```json
 {
   "rules": [
@@ -109,9 +114,7 @@ Edit `.secretlintrc.json` to add exceptions:
         {
           "id": "@secretlint/secretlint-rule-github",
           "options": {
-            "allows": [
-              "your-false-positive-pattern"
-            ]
+            "allows": ["your-false-positive-pattern"]
           }
         }
       ]
@@ -125,6 +128,7 @@ Edit `.secretlintrc.json` to add exceptions:
 Always use `.env.local` for sensitive environment variables. This file is already in `.gitignore` and will not be committed.
 
 Example `.env.local`:
+
 ```
 MONGODB_URI=your_connection_string
 NEXTAUTH_SECRET=your_secret
