@@ -181,6 +181,54 @@ jobs:
           echo "## Docker Scout Security Analysis" >> $GITHUB_STEP_SUMMARY
           docker scout cves security-scan:latest --format markdown >> $GITHUB_STEP_SUMMARY || true
 
+  # Job 5: Infrastructure Security Compliance
+  infrastructure-security:
+    name: 'Infrastructure Security Compliance'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Dockerfile Security Scan with Hadolint
+        uses: hadolint/hadolint-action@v3.1.0
+        with:
+          dockerfile: Dockerfile
+          format: sarif
+          output-file: hadolint-results.sarif
+
+      - name: Upload Hadolint scan results
+        uses: github/codeql-action/upload-sarif@v3
+        if: always()
+        with:
+          sarif_file: hadolint-results.sarif
+
+      - name: Security Configuration Check
+        run: |
+          echo "## Infrastructure Security Compliance Check" >> $GITHUB_STEP_SUMMARY
+          echo "### Docker Configuration:" >> $GITHUB_STEP_SUMMARY
+
+          # Check for non-root user in Dockerfile
+          if grep -q "USER.*[^0]" Dockerfile; then
+            echo "✅ Non-root user configured" >> $GITHUB_STEP_SUMMARY
+          else
+            echo "❌ WARNING: Container may run as root" >> $GITHUB_STEP_SUMMARY
+          fi
+
+          # Check for security best practices
+          if grep -q "HEALTHCHECK" Dockerfile; then
+            echo "✅ Health check configured" >> $GITHUB_STEP_SUMMARY
+          else
+            echo "⚠️ No health check found" >> $GITHUB_STEP_SUMMARY
+          fi
+
+          # Check for minimal base image
+          if grep -qE "FROM.*alpine|FROM.*slim|FROM.*distroless" Dockerfile; then
+            echo "✅ Minimal base image detected" >> $GITHUB_STEP_SUMMARY
+          else
+            echo "⚠️ Consider using minimal base image" >> $GITHUB_STEP_SUMMARY
+          fi
+
   # Job 6: OWASP Security Headers Check
   security-headers-check:
     name: 'OWASP Security Headers Validation'
