@@ -10,15 +10,7 @@ class MyDocument extends Document {
     return (
       <Html lang="en">
         <Head>
-          <link
-            rel="preconnect"
-            href="https://fonts.gstatic.com"
-            crossOrigin="true"
-          />
-          <link
-            href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700;800&amp;display=swap"
-            rel="stylesheet"
-          />
+          {/* Removed external Google Fonts - now using next/font/google for better performance and security */}
         </Head>
         <body>
           <Main />
