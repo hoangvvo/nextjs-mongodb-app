@@ -66,8 +66,22 @@ git commit -m "your message" --no-verify
 ### Configuration
 
 - **Secretlint config**: `.secretlintrc.json`
+- **Secretlint ignore patterns**: `.secretlintignore`
 - **Pre-commit hook**: `.husky/pre-commit`
 - **Staged file rules**: `lint-staged` section in `package.json`
+
+### Ignored Files
+
+The setup automatically ignores files from your `.gitignore` using `.secretlintignore`:
+
+- Environment files (`.env*`)
+- Node modules and dependencies
+- Build outputs (`.next`, `build/`, `dist/`)
+- Log files
+- Coverage reports
+- And more...
+
+You can add additional patterns to `.secretlintignore` if needed.
 
 ### Performance
 
@@ -103,8 +117,23 @@ npx husky install
 
 #### False positives
 
-Edit `.secretlintrc.json` to add exceptions:
+**Option 1: Disable specific lines**
+Add a comment to ignore a specific line:
+```javascript
+const API_KEY = "not-a-real-secret"; // secretlint-disable-line
+```
 
+**Option 2: Add to ignore file**
+Add patterns to `.secretlintignore`:
+```
+# Ignore specific files
+config/test-data.js
+# Ignore file patterns
+**/mock-*.js
+```
+
+**Option 3: Configure rules**
+Edit `.secretlintrc.json` to add rule-specific exceptions:
 ```json
 {
   "rules": [
