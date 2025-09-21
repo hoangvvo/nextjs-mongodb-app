@@ -9,6 +9,7 @@ import styles from './PostList.module.css';
 
 const PostList = () => {
   const { data, size, setSize, isLoadingMore, isReachingEnd } = usePostPages();
+
   const posts = data
     ? data.reduce((acc, val) => [...acc, ...val.posts], [])
     : [];
