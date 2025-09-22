@@ -31,10 +31,7 @@ export async function getMongoClient() {
    * https://github.com/vercel/next.js/pull/17666
    */
   if (!global.mongoClientPromise) {
-    // const client = new MongoClient(process.env.MONGODB_URI);
-    const client = new MongoClient(
-      'mongodb+srv://admin:rxvUEZ@cluster0.312432.mongodb.net/?retryWrites=true&w=majority&appName=Cluster0' // secretlint-disable-line
-    );
+    const client = new MongoClient(process.env.MONGODB_URI);
     // client.connect() returns an instance of MongoClient when resolved
     global.mongoClientPromise = client
       .connect()
