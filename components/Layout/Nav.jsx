@@ -106,7 +106,7 @@ const Nav = () => {
           justifyContent="space-between"
         >
           <Link legacyBehavior href="/">
-            <a className={styles.logo}>DepoIQ Community</a>
+            <a className={styles.logo}>Depo-IQ Community</a>
           </Link>
           <Container>
             {user ? (

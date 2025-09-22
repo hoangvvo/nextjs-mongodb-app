@@ -10,8 +10,8 @@ const Footer = () => {
       <Wrapper>
         <Text color="accents-7">
           Made with ❤️ by{' '}
-          <TextLink href="https://depoiq.com/" color="link">
-            DepoIQ
+          <TextLink href="https://Depo-IQ.com/" color="link">
+            Depo-IQ
           </TextLink>
         </Text>
         <Spacer size={1} axis="vertical" />

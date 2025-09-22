@@ -8,7 +8,7 @@ const Hero = () => {
     <Wrapper>
       <div>
         <h1 className={styles.title}>
-          <span className={styles.nextjs}>DepoIQ</span>
+          <span className={styles.nextjs}>Depo-IQ</span>
           <span className={styles.mongodb}>Community</span>
         </h1>
         <Container justifyContent="center" className={styles.buttons}>
@@ -29,7 +29,8 @@ const Hero = () => {
           </Container>
         </Container>
         <p className={styles.subtitle}>
-          A community for DepoIQ users to share their knowledge and experiences.
+          A community for Depo-IQ users to share their knowledge and
+          experiences.
         </p>
       </div>
     </Wrapper>

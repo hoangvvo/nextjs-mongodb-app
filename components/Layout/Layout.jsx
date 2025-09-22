@@ -7,7 +7,7 @@ const Layout = ({ children }) => {
   return (
     <>
       <Head>
-        <title>DepoIQ Community</title>
+        <title>Depo-IQ Community</title>
         <meta
           key="viewport"
           name="viewport"

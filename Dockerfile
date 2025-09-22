@@ -6,6 +6,8 @@ FROM node:18.20.8-alpine AS deps
 # Check https://github.com/nodejs/docker-node/tree/b4117f9333da4138b03a546ec926ef50a31506c3#nodealpine
 RUN apk add --no-cache libc6-compat
 
+RUN npm install -g npm
+
 WORKDIR /app
 
 # Copy package files
@@ -29,6 +31,8 @@ RUN \
 # Stage 2: Build stage
 FROM node:18.20.8-alpine AS builder
 
+RUN npm install -g npm
+
 WORKDIR /app
 
 # Copy dependencies from previous stage
@@ -47,6 +51,9 @@ FROM node:18.20.8-alpine AS runner
 RUN apk update && apk upgrade && \
     apk add --no-cache curl tini && \
     rm -rf /var/cache/apk/*
+
+RUN npm install -g npm && \
+    npm cache clean --force
 
 WORKDIR /app
 
