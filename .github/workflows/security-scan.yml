@@ -277,7 +277,58 @@ jobs:
         security-headers-check,
       ]
     if: always()
+    outputs:
+      has_failures: ${{ steps.check_failures.outputs.has_failures }}
+      critical_failures: ${{ steps.check_failures.outputs.critical_failures }}
+      failed_scans: ${{ steps.check_failures.outputs.failed_scans }}
     steps:
+      - name: Check for security failures
+        id: check_failures
+        run: |
+          # Check if any security scans failed
+          FAILED_SCANS=""
+          HAS_FAILURES="false"
+          CRITICAL_FAILURES="false"
+
+          if [[ "${{ needs.code-security-analysis.result }}" != "success" ]]; then
+            FAILED_SCANS="$FAILED_SCANS- ❌ SAST - Code Analysis\\n"
+            HAS_FAILURES="true"
+            CRITICAL_FAILURES="true"
+          fi
+
+          if [[ "${{ needs.dependency-security-scan.result }}" != "success" ]]; then
+            FAILED_SCANS="$FAILED_SCANS- ❌ Dependency Scanning\\n"
+            HAS_FAILURES="true"
+          fi
+
+          if [[ "${{ needs.secret-scanning.result }}" != "success" ]]; then
+            FAILED_SCANS="$FAILED_SCANS- ❌ Secret Detection\\n"
+            HAS_FAILURES="true"
+            CRITICAL_FAILURES="true"
+          fi
+
+          if [[ "${{ needs.container-security-scan.result }}" != "success" ]]; then
+            FAILED_SCANS="$FAILED_SCANS- ❌ Container Security\\n"
+            HAS_FAILURES="true"
+            CRITICAL_FAILURES="true"
+          fi
+
+          if [[ "${{ needs.infrastructure-security.result }}" != "success" ]]; then
+            FAILED_SCANS="$FAILED_SCANS- ❌ Infrastructure Security\\n"
+            HAS_FAILURES="true"
+          fi
+
+          if [[ "${{ needs.security-headers-check.result }}" != "success" ]]; then
+            FAILED_SCANS="$FAILED_SCANS- ❌ Security Headers\\n"
+            HAS_FAILURES="true"
+          fi
+
+          echo "has_failures=$HAS_FAILURES" >> $GITHUB_OUTPUT
+          echo "critical_failures=$CRITICAL_FAILURES" >> $GITHUB_OUTPUT
+          echo "failed_scans<<EOF" >> $GITHUB_OUTPUT
+          echo -e "$FAILED_SCANS" >> $GITHUB_OUTPUT
+          echo "EOF" >> $GITHUB_OUTPUT
+
       - name: Generate Security Report
         run: |
           echo "# 🔒 Security Scanning Results Summary" >> $GITHUB_STEP_SUMMARY
@@ -303,16 +354,169 @@ jobs:
           echo "- Address any critical or high-severity findings before merging" >> $GITHUB_STEP_SUMMARY
 
           # Set exit code based on critical security checks
-          if [[ "${{ needs.code-security-analysis.result }}" != "success" || "${{ needs.container-security-scan.result }}" != "success" ]]; then
+          if [[ "${{ steps.check_failures.outputs.critical_failures }}" == "true" ]]; then
             echo "❌ Critical security checks failed"
             exit 1
           fi
 
-  # Job 8: Security Metrics Collection
+  # Job 8: Slack Security Notifications
+  slack-security-notifications:
+    name: 'Slack Security Alert Notifications'
+    runs-on: ubuntu-latest
+    needs: [security-report]
+    if: always() && needs.security-report.outputs.has_failures == 'true'
+    steps:
+      - name: Send Critical Security Alert to Slack
+        if: needs.security-report.outputs.critical_failures == 'true'
+        uses: slackapi/slack-github-action@v2.1.1
+        with:
+          webhook: ${{ secrets.SLACK_WEBHOOK_URL }}
+          webhook-type: incoming-webhook
+          payload: |
+            {
+              "text": "🚨 CRITICAL Security Issues Detected in ${{ github.repository }}",
+              "blocks": [
+                {
+                  "type": "header",
+                  "text": {
+                    "type": "plain_text",
+                    "text": "🚨 CRITICAL Security Alert"
+                  }
+                },
+                {
+                  "type": "section",
+                  "text": {
+                    "type": "mrkdwn",
+                    "text": "*Repository:* ${{ github.repository }}\n*Branch:* ${{ github.head_ref || github.ref_name }}\n*PR:* ${{ github.event.pull_request.title || 'Direct push' }}\n*Triggered by:* ${{ github.actor }}"
+                  }
+                },
+                {
+                  "type": "section",
+                  "text": {
+                    "type": "mrkdwn",
+                    "text": "*Critical security vulnerabilities detected:*\n${{ needs.security-report.outputs.failed_scans }}"
+                  }
+                },
+                {
+                  "type": "section",
+                  "text": {
+                    "type": "mrkdwn",
+                    "text": "⚠️ *Action Required:* These critical security issues must be addressed immediately before merging."
+                  }
+                },
+                {
+                  "type": "actions",
+                  "elements": [
+                    {
+                      "type": "button",
+                      "text": {
+                        "type": "plain_text",
+                        "text": "View Security Tab"
+                      },
+                      "url": "${{ github.server_url }}/${{ github.repository }}/security",
+                      "style": "danger"
+                    },
+                    {
+                      "type": "button",
+                      "text": {
+                        "type": "plain_text",
+                        "text": "View Workflow Run"
+                      },
+                      "url": "${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
+                    }
+                  ]
+                }
+              ]
+            }
+
+      - name: Send General Security Alert to Slack
+        if: needs.security-report.outputs.critical_failures == 'false'
+        uses: slackapi/slack-github-action@v2.1.1
+        with:
+          webhook: ${{ secrets.SLACK_WEBHOOK_URL }}
+          webhook-type: incoming-webhook
+          payload: |
+            {
+              "text": "⚠️ Security Issues Detected in ${{ github.repository }}",
+              "blocks": [
+                {
+                  "type": "header",
+                  "text": {
+                    "type": "plain_text",
+                    "text": "⚠️ Security Issues Detected"
+                  }
+                },
+                {
+                  "type": "section",
+                  "text": {
+                    "type": "mrkdwn",
+                    "text": "*Repository:* ${{ github.repository }}\n*Branch:* ${{ github.head_ref || github.ref_name }}\n*PR:* ${{ github.event.pull_request.title || 'Direct push' }}\n*Triggered by:* ${{ github.actor }}"
+                  }
+                },
+                {
+                  "type": "section",
+                  "text": {
+                    "type": "mrkdwn",
+                    "text": "*Security issues found in:*\n${{ needs.security-report.outputs.failed_scans }}"
+                  }
+                },
+                {
+                  "type": "section",
+                  "text": {
+                    "type": "mrkdwn",
+                    "text": "Please review and address these security findings at your earliest convenience."
+                  }
+                },
+                {
+                  "type": "actions",
+                  "elements": [
+                    {
+                      "type": "button",
+                      "text": {
+                        "type": "plain_text",
+                        "text": "View Security Tab"
+                      },
+                      "url": "${{ github.server_url }}/${{ github.repository }}/security",
+                      "style": "primary"
+                    },
+                    {
+                      "type": "button",
+                      "text": {
+                        "type": "plain_text",
+                        "text": "View Workflow Run"
+                      },
+                      "url": "${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
+                    }
+                  ]
+                }
+              ]
+            }
+
+      - name: Send Security Success Notification to Slack (Optional)
+        if: needs.security-report.outputs.has_failures == 'false' && github.event_name == 'pull_request'
+        uses: slackapi/slack-github-action@v2.1.1
+        with:
+          webhook: ${{ secrets.SLACK_WEBHOOK_URL }}
+          webhook-type: incoming-webhook
+          payload: |
+            {
+              "text": "✅ Security Scan Passed for ${{ github.repository }}",
+              "blocks": [
+                {
+                  "type": "section",
+                  "text": {
+                    "type": "mrkdwn",
+                    "text": "✅ *All security scans passed* for PR: *${{ github.event.pull_request.title }}*\n*Repository:* ${{ github.repository }}\n*Branch:* ${{ github.head_ref }}"
+                  }
+                }
+              ]
+            }
+
+  # Job 9: Security Metrics Collection
   security-metrics:
     name: 'Security Metrics Collection'
     runs-on: ubuntu-latest
-    needs: [security-report]
+    needs: [security-report, slack-security-notifications]
     if: always()
     steps:
       - name: Collect and Report Security Metrics
@@ -326,6 +530,7 @@ jobs:
           echo "- 📦 Container Security: Enabled" >> $GITHUB_STEP_SUMMARY
           echo "- 🔍 Dependency Scanning: Active" >> $GITHUB_STEP_SUMMARY
           echo "- 🕵️ Secret Detection: Enabled" >> $GITHUB_STEP_SUMMARY
+          echo "- 📢 Slack Notifications: ${{ needs.slack-security-notifications.result == 'success' && 'Enabled' || 'Disabled' }}" >> $GITHUB_STEP_SUMMARY
           echo "" >> $GITHUB_STEP_SUMMARY
           echo "### Scan Coverage:" >> $GITHUB_STEP_SUMMARY
           echo "- Static Analysis (SAST): ✅" >> $GITHUB_STEP_SUMMARY
