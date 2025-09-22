@@ -1,6 +1,8 @@
 name: Security Scanning Pipeline
 
 on:
+  push:
+    branches: [main, develop, release, integration, v2]
   pull_request:
     types: [opened, synchronize, reopened]
     branches: [main, develop, release, integration, v2]
@@ -332,7 +334,7 @@ jobs:
       - name: Generate Security Report
         run: |
           echo "# 🔒 Security Scanning Results Summary" >> $GITHUB_STEP_SUMMARY
-          echo "**PR**: ${{ github.event.pull_request.title }}" >> $GITHUB_STEP_SUMMARY
+          echo "**PR**: $(echo '${{ github.event.pull_request.title }}' | sed 's/"/\\"/g' | sed "s/'/\\'/g")" >> $GITHUB_STEP_SUMMARY
           echo "**Branch**: ${{ github.head_ref }}" >> $GITHUB_STEP_SUMMARY
           echo "**Commit**: ${{ github.sha }}" >> $GITHUB_STEP_SUMMARY
           echo "" >> $GITHUB_STEP_SUMMARY
@@ -374,7 +376,7 @@ jobs:
           webhook-type: incoming-webhook
           payload: |
             {
-              "text": "🚨 CRITICAL Security Issues Detected in ${{ github.repository }}",
+              "text": ${{ toJSON(format('🚨 CRITICAL Security Issues Detected in {0}', github.repository)) }},
               "blocks": [
                 {
                   "type": "header",
@@ -387,14 +389,14 @@ jobs:
                   "type": "section",
                   "text": {
                     "type": "mrkdwn",
-                    "text": "*Repository:* ${{ github.repository }}\n*Branch:* ${{ github.head_ref || github.ref_name }}\n*PR:* ${{ github.event.pull_request.title || 'Direct push' }}\n*Triggered by:* ${{ github.actor }}"
+                    "text": ${{ toJSON(format('*Repository:* {0}\n*Branch:* {1}\n*PR:* {2}\n*Triggered by:* {3}', github.repository, github.head_ref || github.ref_name, github.event.pull_request.title || 'Direct push', github.actor)) }}
                   }
                 },
                 {
                   "type": "section",
                   "text": {
                     "type": "mrkdwn",
-                    "text": "*Critical security vulnerabilities detected:*\n${{ needs.security-report.outputs.failed_scans }}"
+                    "text": ${{ toJSON(format('*Critical security vulnerabilities detected:*\n{0}', needs.security-report.outputs.failed_scans)) }}
                   }
                 },
                 {
@@ -437,7 +439,7 @@ jobs:
           webhook-type: incoming-webhook
           payload: |
             {
-              "text": "⚠️ Security Issues Detected in ${{ github.repository }}",
+              "text": ${{ toJSON(format('⚠️ Security Issues Detected in {0}', github.repository)) }},
               "blocks": [
                 {
                   "type": "header",
@@ -450,14 +452,14 @@ jobs:
                   "type": "section",
                   "text": {
                     "type": "mrkdwn",
-                    "text": "*Repository:* ${{ github.repository }}\n*Branch:* ${{ github.head_ref || github.ref_name }}\n*PR:* ${{ github.event.pull_request.title || 'Direct push' }}\n*Triggered by:* ${{ github.actor }}"
+                    "text": ${{ toJSON(format('*Repository:* {0}\n*Branch:* {1}\n*PR:* {2}\n*Triggered by:* {3}', github.repository, github.head_ref || github.ref_name, github.event.pull_request.title || 'Direct push', github.actor)) }}
                   }
                 },
                 {
                   "type": "section",
                   "text": {
                     "type": "mrkdwn",
-                    "text": "*Security issues found in:*\n${{ needs.security-report.outputs.failed_scans }}"
+                    "text": ${{ toJSON(format('*Security issues found in:*\n{0}', needs.security-report.outputs.failed_scans)) }}
                   }
                 },
                 {
@@ -500,13 +502,13 @@ jobs:
           webhook-type: incoming-webhook
           payload: |
             {
-              "text": "✅ Security Scan Passed for ${{ github.repository }}",
+              "text": ${{ toJSON(format('✅ Security Scan Passed for {0}', github.repository)) }},
               "blocks": [
                 {
                   "type": "section",
                   "text": {
                     "type": "mrkdwn",
-                    "text": "✅ *All security scans passed* for PR: *${{ github.event.pull_request.title }}*\n*Repository:* ${{ github.repository }}\n*Branch:* ${{ github.head_ref }}"
+                    "text": ${{ toJSON(format('✅ *All security scans passed* for PR: *{0}*\n*Repository:* {1}\n*Branch:* {2}', github.event.pull_request.title, github.repository, github.head_ref)) }}
                   }
                 }
               ]
