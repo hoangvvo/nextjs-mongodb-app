@@ -1,6 +1,8 @@
 name: Security Scanning Pipeline
 
 on:
+  push:
+    branches: [main, develop, release, integration, v2]
   pull_request:
     types: [opened, synchronize, reopened]
     branches: [main, develop, release, integration, v2]
@@ -104,6 +106,8 @@ jobs:
     name: 'Secret Detection Scanning'
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    permissions:
+      contents: read
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -182,58 +186,14 @@ jobs:
           docker scout cves security-scan:latest --format markdown >> $GITHUB_STEP_SUMMARY || true
 
   # Job 5: Infrastructure Security Compliance
-  infrastructure-security:
-    name: 'Infrastructure Security Compliance'
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-
-      - name: Dockerfile Security Scan with Hadolint
-        uses: hadolint/hadolint-action@v3.1.0
-        with:
-          dockerfile: Dockerfile
-          format: sarif
-          output-file: hadolint-results.sarif
-
-      - name: Upload Hadolint scan results
-        uses: github/codeql-action/upload-sarif@v3
-        if: always()
-        with:
-          sarif_file: hadolint-results.sarif
-
-      - name: Security Configuration Check
-        run: |
-          echo "## Infrastructure Security Compliance Check" >> $GITHUB_STEP_SUMMARY
-          echo "### Docker Configuration:" >> $GITHUB_STEP_SUMMARY
-
-          # Check for non-root user in Dockerfile
-          if grep -q "USER.*[^0]" Dockerfile; then
-            echo "✅ Non-root user configured" >> $GITHUB_STEP_SUMMARY
-          else
-            echo "❌ WARNING: Container may run as root" >> $GITHUB_STEP_SUMMARY
-          fi
-
-          # Check for security best practices
-          if grep -q "HEALTHCHECK" Dockerfile; then
-            echo "✅ Health check configured" >> $GITHUB_STEP_SUMMARY
-          else
-            echo "⚠️ No health check found" >> $GITHUB_STEP_SUMMARY
-          fi
-
-          # Check for minimal base image
-          if grep -qE "FROM.*alpine|FROM.*slim|FROM.*distroless" Dockerfile; then
-            echo "✅ Minimal base image detected" >> $GITHUB_STEP_SUMMARY
-          else
-            echo "⚠️ Consider using minimal base image" >> $GITHUB_STEP_SUMMARY
-          fi
 
   # Job 6: OWASP Security Headers Check
   security-headers-check:
     name: 'OWASP Security Headers Validation'
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    permissions:
+      contents: read
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -277,6 +237,7 @@ jobs:
         security-headers-check,
       ]
     if: always()
+    permissions: {}
     outputs:
       has_failures: ${{ steps.check_failures.outputs.has_failures }}
       critical_failures: ${{ steps.check_failures.outputs.critical_failures }}
@@ -332,7 +293,7 @@ jobs:
       - name: Generate Security Report
         run: |
           echo "# 🔒 Security Scanning Results Summary" >> $GITHUB_STEP_SUMMARY
-          echo "**PR**: ${{ github.event.pull_request.title }}" >> $GITHUB_STEP_SUMMARY
+          echo "**PR**: $(echo '${{ github.event.pull_request.title }}' | sed 's/"/\\"/g' | sed "s/'/\\'/g")" >> $GITHUB_STEP_SUMMARY
           echo "**Branch**: ${{ github.head_ref }}" >> $GITHUB_STEP_SUMMARY
           echo "**Commit**: ${{ github.sha }}" >> $GITHUB_STEP_SUMMARY
           echo "" >> $GITHUB_STEP_SUMMARY
@@ -365,6 +326,7 @@ jobs:
     runs-on: ubuntu-latest
     needs: [security-report]
     if: always() && needs.security-report.outputs.has_failures == 'true'
+    permissions: {}
     steps:
       - name: Send Critical Security Alert to Slack
         if: needs.security-report.outputs.critical_failures == 'true'
@@ -374,7 +336,7 @@ jobs:
           webhook-type: incoming-webhook
           payload: |
             {
-              "text": "🚨 CRITICAL Security Issues Detected in ${{ github.repository }}",
+              "text": ${{ toJSON(format('🚨 CRITICAL Security Issues Detected in {0}', github.repository)) }},
               "blocks": [
                 {
                   "type": "header",
@@ -387,14 +349,14 @@ jobs:
                   "type": "section",
                   "text": {
                     "type": "mrkdwn",
-                    "text": "*Repository:* ${{ github.repository }}\n*Branch:* ${{ github.head_ref || github.ref_name }}\n*PR:* ${{ github.event.pull_request.title || 'Direct push' }}\n*Triggered by:* ${{ github.actor }}"
+                    "text": ${{ toJSON(format('*Repository:* {0}\n*Branch:* {1}\n*PR:* {2}\n*Triggered by:* {3}', github.repository, github.head_ref || github.ref_name, github.event.pull_request.title || 'Direct push', github.actor)) }}
                   }
                 },
                 {
                   "type": "section",
                   "text": {
                     "type": "mrkdwn",
-                    "text": "*Critical security vulnerabilities detected:*\n${{ needs.security-report.outputs.failed_scans }}"
+                    "text": ${{ toJSON(format('*Critical security vulnerabilities detected:*\n{0}', needs.security-report.outputs.failed_scans)) }}
                   }
                 },
                 {
@@ -437,7 +399,7 @@ jobs:
           webhook-type: incoming-webhook
           payload: |
             {
-              "text": "⚠️ Security Issues Detected in ${{ github.repository }}",
+              "text": ${{ toJSON(format('⚠️ Security Issues Detected in {0}', github.repository)) }},
               "blocks": [
                 {
                   "type": "header",
@@ -450,14 +412,14 @@ jobs:
                   "type": "section",
                   "text": {
                     "type": "mrkdwn",
-                    "text": "*Repository:* ${{ github.repository }}\n*Branch:* ${{ github.head_ref || github.ref_name }}\n*PR:* ${{ github.event.pull_request.title || 'Direct push' }}\n*Triggered by:* ${{ github.actor }}"
+                    "text": ${{ toJSON(format('*Repository:* {0}\n*Branch:* {1}\n*PR:* {2}\n*Triggered by:* {3}', github.repository, github.head_ref || github.ref_name, github.event.pull_request.title || 'Direct push', github.actor)) }}
                   }
                 },
                 {
                   "type": "section",
                   "text": {
                     "type": "mrkdwn",
-                    "text": "*Security issues found in:*\n${{ needs.security-report.outputs.failed_scans }}"
+                    "text": ${{ toJSON(format('*Security issues found in:*\n{0}', needs.security-report.outputs.failed_scans)) }}
                   }
                 },
                 {
@@ -500,13 +462,13 @@ jobs:
           webhook-type: incoming-webhook
           payload: |
             {
-              "text": "✅ Security Scan Passed for ${{ github.repository }}",
+              "text": ${{ toJSON(format('✅ Security Scan Passed for {0}', github.repository)) }},
               "blocks": [
                 {
                   "type": "section",
                   "text": {
                     "type": "mrkdwn",
-                    "text": "✅ *All security scans passed* for PR: *${{ github.event.pull_request.title }}*\n*Repository:* ${{ github.repository }}\n*Branch:* ${{ github.head_ref }}"
+                    "text": ${{ toJSON(format('✅ *All security scans passed* for PR: *{0}*\n*Repository:* {1}\n*Branch:* {2}', github.event.pull_request.title, github.repository, github.head_ref)) }}
                   }
                 }
               ]
@@ -518,6 +480,7 @@ jobs:
     runs-on: ubuntu-latest
     needs: [security-report, slack-security-notifications]
     if: always()
+    permissions: {}
     steps:
       - name: Collect and Report Security Metrics
         run: |

@@ -2,7 +2,7 @@
 # Based on security requirements for non-root containers and minimal base images
 
 # Stage 1: Dependencies installation
-FROM node:18.18-alpine AS deps
+FROM node:18.20.8-alpine AS deps
 # Check https://github.com/nodejs/docker-node/tree/b4117f9333da4138b03a546ec926ef50a31506c3#nodealpine
 RUN apk add --no-cache libc6-compat
 
@@ -27,7 +27,7 @@ RUN \
   fi
 
 # Stage 2: Build stage
-FROM node:18.18-alpine AS builder
+FROM node:18.20.8-alpine AS builder
 
 WORKDIR /app
 
@@ -41,7 +41,7 @@ ENV NEXT_TELEMETRY_DISABLED 1
 RUN yarn run build
 
 # Stage 3: Production runner
-FROM node:18.18-alpine AS runner
+FROM node:18.20.8-alpine AS runner
 
 # Security: Install security updates and minimal required packages
 RUN apk update && apk upgrade && \
