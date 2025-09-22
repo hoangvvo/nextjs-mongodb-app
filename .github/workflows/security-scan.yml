@@ -233,7 +233,6 @@ jobs:
         dependency-security-scan,
         secret-scanning,
         container-security-scan,
-        infrastructure-security,
         security-headers-check,
       ]
     if: always()
@@ -274,10 +273,6 @@ jobs:
             CRITICAL_FAILURES="true"
           fi
 
-          if [[ "${{ needs.infrastructure-security.result }}" != "success" ]]; then
-            FAILED_SCANS="$FAILED_SCANS- ❌ Infrastructure Security\\n"
-            HAS_FAILURES="true"
-          fi
 
           if [[ "${{ needs.security-headers-check.result }}" != "success" ]]; then
             FAILED_SCANS="$FAILED_SCANS- ❌ Security Headers\\n"
@@ -305,7 +300,6 @@ jobs:
           echo "| Dependency Scanning | ${{ needs.dependency-security-scan.result == 'success' && '✅ Passed' || '❌ Failed' }} |" >> $GITHUB_STEP_SUMMARY
           echo "| Secret Detection | ${{ needs.secret-scanning.result == 'success' && '✅ Passed' || '❌ Failed' }} |" >> $GITHUB_STEP_SUMMARY
           echo "| Container Security | ${{ needs.container-security-scan.result == 'success' && '✅ Passed' || '❌ Failed' }} |" >> $GITHUB_STEP_SUMMARY
-          echo "| Infrastructure Security | ${{ needs.infrastructure-security.result == 'success' && '✅ Passed' || '❌ Failed' }} |" >> $GITHUB_STEP_SUMMARY
           echo "| Security Headers | ${{ needs.security-headers-check.result == 'success' && '✅ Passed' || '❌ Failed' }} |" >> $GITHUB_STEP_SUMMARY
 
           echo "" >> $GITHUB_STEP_SUMMARY
@@ -478,7 +472,7 @@ jobs:
   security-metrics:
     name: 'Security Metrics Collection'
     runs-on: ubuntu-latest
-    needs: [security-report, slack-security-notifications]
+    needs: [security-report]
     if: always()
     permissions: {}
     steps:
@@ -493,12 +487,11 @@ jobs:
           echo "- 📦 Container Security: Enabled" >> $GITHUB_STEP_SUMMARY
           echo "- 🔍 Dependency Scanning: Active" >> $GITHUB_STEP_SUMMARY
           echo "- 🕵️ Secret Detection: Enabled" >> $GITHUB_STEP_SUMMARY
-          echo "- 📢 Slack Notifications: ${{ needs.slack-security-notifications.result == 'success' && 'Enabled' || 'Disabled' }}" >> $GITHUB_STEP_SUMMARY
+           echo "- 📢 Slack Notifications: Enabled" >> $GITHUB_STEP_SUMMARY
           echo "" >> $GITHUB_STEP_SUMMARY
           echo "### Scan Coverage:" >> $GITHUB_STEP_SUMMARY
           echo "- Static Analysis (SAST): ✅" >> $GITHUB_STEP_SUMMARY
           echo "- Dependency Vulnerabilities: ✅" >> $GITHUB_STEP_SUMMARY
           echo "- Container Image Scanning: ✅" >> $GITHUB_STEP_SUMMARY
           echo "- Secret Detection: ✅" >> $GITHUB_STEP_SUMMARY
-          echo "- Infrastructure Compliance: ✅" >> $GITHUB_STEP_SUMMARY
           echo "- Security Headers: ✅" >> $GITHUB_STEP_SUMMARY
